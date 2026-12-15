@@ -15,7 +15,7 @@ An interactive explorer for *A Brief History of the Future*: the 250-year-timeli
 |---|---|
 | `index.html` | The whole page: markup, styles and script |
 | `data.json` | Snapshot of the timeline: 28 decades, 27 strands, 708 cells, their links and featured items |
-| `img/` | 80 book images and figures, 1000 px JPEG |
+| `img/` | 81 book images and figures, 1000 px JPEG |
 | `tools/` | The Python scripts that built `data.json` from the sheet and the chapter docs |
 
 ## Connections

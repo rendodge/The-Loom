@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Loom timeline</title>
+<meta name="claude:search" content="An interactive explorer of a 280-year future-history timeline, laid out as a loom: decades run down the page and twenty-seven strands of life run across it. Clicking any cell opens a panel with its events, the cells it connects to, and an image, figure or passage from the book; the header folds into a menu while the grid is in use. Arrow buttons and keys step between decades and strands; threads can be followed across centuries, filtered by name or searched by keyword.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Epilogue:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#0e1615);--ink:light-dark(#2b2b2b,#e9ece8);--mute:light-dark(#6b6b6b,#9aa5a2);--line:light-dark(#e2e2dc,#24312f);--panel:light-dark(#ffffff,#131e1d);--sel:light-dark(#c9553a,#ff8a6b);
+--people:#8e5b9a;--life:#3e9c8c;--sys:#2f4858;--power:#c9553a;--cult:#e3a93b;--good:#1f6b4e;--evil:#7a1f2b;--thr:light-dark(#2b2b2b,#e9ece8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3,.ui{font-family:Epilogue,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:14px max(2vw,16px) 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;position:relative;isolation:isolate;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;z-index:-2;background:
+repeating-linear-gradient(90deg,#8e5b9a 0 7px,transparent 7px 14px,#3e9c8c 14px 21px,transparent 21px 28px,#e3a93b 28px 35px,transparent 35px 42px,#c9553a 42px 49px,transparent 49px 56px,#2f4858 56px 63px,transparent 63px 70px),
+repeating-linear-gradient(0deg,rgba(31,107,78,.85) 0 7px,rgba(255,255,255,.08) 7px 14px,rgba(122,31,43,.8) 14px 21px,rgba(255,255,255,.08) 21px 28px,rgba(227,169,59,.85) 28px 35px,rgba(255,255,255,.08) 35px 42px),#2f4858}
+header::after{content:"";position:absolute;inset:0;z-index:-1;background:
+repeating-linear-gradient(45deg,rgba(0,0,0,.10) 0 2px,transparent 2px 7px),
+linear-gradient(90deg,var(--bg) 0,color-mix(in srgb,var(--bg) 92%,transparent) 38%,color-mix(in srgb,var(--bg) 55%,transparent) 62%,transparent 88%)}
+@media(max-width:760px){header::after{background:repeating-linear-gradient(45deg,rgba(0,0,0,.10) 0 2px,transparent 2px 7px),linear-gradient(90deg,var(--bg) 0,color-mix(in srgb,var(--bg) 85%,transparent) 70%,color-mix(in srgb,var(--bg) 40%,transparent))}}
+header h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--mute);max-width:56ch;font-size:19px;line-height:1.35}
+header p b{color:var(--sel);font-weight:500;font-style:italic}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+#q{width:min(260px,70vw);height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel);font-size:16px}
+#thr{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--panel);font-family:Epilogue,sans-serif;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font:500 15px Epilogue,sans-serif;color:var(--mute);width:100%}
+#menu{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--panel);align-items:center;justify-content:center;cursor:pointer}
+#menu svg{width:20px;height:20px}
+#state{display:none;font:500 14px Epilogue,sans-serif;color:var(--sel);background:none;border:0;padding:0 4px;min-height:44px;cursor:pointer}
+#state:empty{display:none!important}
+.qw{position:relative;display:inline-flex}
+#q{padding-right:44px}
+#q::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;right:2px;top:0;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#qx[hidden]{display:none}
+#qx svg{width:16px;height:16px}
+header.mini{padding-block:8px;align-items:center;flex-wrap:nowrap}
+header.mini h1{font-size:24px}
+header.mini p,header.mini .tools,header.mini .legend{display:none}
+header.mini #menu{display:inline-flex}
+header.mini #state{display:inline-flex;align-items:center}
+.legend span{background:var(--bg);padding:2px 9px;border-radius:12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+<header>
+  <div>
+    <h1>The Loom <button id="state" aria-label="Clear search and thread"></button></h1>
+    <p class="sub">Two hundred and eighty years on one loom. <b>Tug any cell and watch what comes loose</b>: who it touched, what it set burning, and the page where the book caught it in the act.</p>
+  </div>
+  <div class="tools ui">
+    <span class="qw"><input id="q" type="search" placeholder="Search the timeline" aria-label="Search the timeline"><button id="qx" aria-label="Clear search" hidden><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></span>
+    <select id="thr" aria-label="Follow a thread"><option value="">Follow a thread…</option></select>
+  </div>
+  <div class="legend" id="legend"></div>
+  <button id="menu" aria-label="Show title, search and threads" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</header>
+
+<style>
+main{flex:1;display:flex;min-height:0}
+#wrap{flex:1;overflow:auto;position:relative}
+#grid{position:relative;display:grid;padding:0 16px 40px 0;width:max-content}
+.hd{position:sticky;top:0;z-index:3;background:var(--bg);height:190px;display:flex;align-items:end;justify-content:center;padding-bottom:6px}
+.hd span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 14px/1 Epilogue,sans-serif;color:var(--mute);white-space:nowrap}
+.hd b{display:block;width:100%;height:4px;position:absolute;bottom:0}
+.corner{left:0;z-index:4}
+.dec{position:sticky;left:0;z-index:2;background:var(--bg);font:600 16px Epilogue,sans-serif;padding:0 10px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;cursor:pointer;text-align:left}
+.dec small{font-weight:500;color:var(--mute);font-size:13px}
+.era{grid-column:1/-1;position:sticky;left:0;font:600 15.5px Epilogue,sans-serif;padding:14px 16px 4px;color:var(--ink);background:var(--bg);z-index:2;width:min(100vw,900px)}
+.era em{font:italic 17px "EB Garamond",serif;color:var(--mute);margin-left:8px}
+.c{width:30px;height:30px;margin:2px;border:0;border-radius:4px;cursor:pointer;background:var(--f);opacity:var(--o);padding:0;transition:opacity .15s,transform .15s}
+.c.e{background:transparent;outline:1px dashed var(--line);outline-offset:-4px;cursor:default;opacity:1}
+.c:hover{transform:scale(1.18)}
+#grid.dim .c:not(.on):not(.e){opacity:.12}
+.c.on{opacity:1}
+.c.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--sel);opacity:1;transform:scale(1.15);z-index:1}
+.c.hit{box-shadow:0 0 0 2px var(--sel)}
+svg#ov{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+svg#ov path{fill:none;stroke-width:3.2;opacity:.8;stroke-linecap:round}
+</style>
+<main>
+  <div id="wrap"><div id="grid" role="grid" aria-label="Timeline grid"></div><svg id="ov"></svg></div>
+
+<style>
+aside{width:min(440px,42vw);border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:20px 22px 40px}
+aside h2{font-size:28px;line-height:1.1;margin:4px 0 2px;font-weight:600;text-transform:uppercase;letter-spacing:.01em}
+.meta{font:500 15px Epilogue,sans-serif;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+.chip{display:inline-block;font:600 14px Epilogue,sans-serif;padding:0 14px;min-height:36px;border-radius:18px;color:#fff;margin:8px 6px 0 0;border:0;cursor:pointer;background:var(--sys)}
+.chip:hover,.chip.on{background:var(--sel)}
+.txt p{margin:.55em 0}
+.txt p.y{padding-left:0}
+.txt .yr{font:600 15px Epilogue,sans-serif;color:var(--sel);margin-right:6px}
+figure{margin:18px 0 6px;padding:0}
+figure img{width:100%;height:auto;border-radius:3px;display:block;background:var(--line)}
+figcaption{font:400 15.5px/1.45 Epilogue,sans-serif;color:var(--mute);margin-top:8px}
+blockquote{margin:18px 0 6px;padding:2px 0 2px 16px;border-left:3px solid var(--sel);font-style:italic;font-size:17.5px}
+.src{font:500 14px Epilogue,sans-serif;color:var(--mute);margin-top:6px}
+h3{font-size:18px;font-weight:600;margin:26px 0 6px}
+.lk{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;cursor:pointer;min-height:44px}
+.lk:hover .s{color:var(--ink)}
+.lk .h{font:600 15px Epilogue,sans-serif;display:flex;align-items:center;gap:7px}
+.lk .h i{width:10px;height:10px;border-radius:2px;flex:none}
+.lk .s{font-size:16.5px;color:var(--mute);display:block;line-height:1.35;margin-top:2px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.nav button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:500 13.5px/1.15 Epilogue,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:4px;text-align:center}
+.nav button:hover:not(:disabled){border-color:var(--sel);color:var(--sel)}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav svg{width:18px;height:18px;flex:none}
+.nav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.close{display:none}
+#grip{display:none}
+@media(max-width:760px){
+ main{flex-direction:column}
+ aside{width:auto;border-left:0;border-top:1px solid var(--line);height:46%;flex:none;padding:16px;transition:height .25s}
+ #grip{display:flex;align-items:center;justify-content:center;height:22px;flex:none;border:0;border-top:1px solid var(--line);background:var(--panel);color:var(--mute);padding:0;cursor:pointer}
+ #grip svg{width:26px;height:15px;transition:transform .25s;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+ main.fp #grip svg{transform:rotate(180deg)}
+ aside{border-top:0}
+ main.fg aside{height:33.3%}
+ main.fp aside{height:66.6%}
+ aside.min{height:auto}
+ .close{display:inline-block;float:right;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font:500 15px Epilogue,sans-serif}
+ .hd{height:12px;align-items:start;padding:0;overflow:visible;pointer-events:none}
+ .hd b{top:0;bottom:auto;height:5px}
+ .hd span{position:absolute;top:10px;left:50%;translate:-50% 0;transform:none;font-size:15px;color:var(--ink);opacity:.82;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg);pointer-events:none}
+}
+</style>
+  <button id="grip" aria-label="Resize the loom and the panel"><svg viewBox="0 0 24 14" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b27a"/><stop offset=".5" stop-color="#b07a3e"/><stop offset="1" stop-color="#7a4f24"/></linearGradient></defs><path d="M5 10l7-6 7 6" stroke="url(#bz)"/></svg></button>
+  <aside id="panel" aria-live="polite"><p class="meta">Loading the timeline…</p></aside>
+</main>
+
+<style>
+@media(max-width:760px){
+.nav button{font-size:14.8px}
+body{font-size:18.3px}header p{font-size:20.3px}#q,#thr{font-size:17.3px}.legend{font-size:16.3px}
+.hd span{font-size:16.3px!important}.dec{font-size:17.3px}.dec small{font-size:14.3px}.era{font-size:16.8px}.era em{font-size:18.3px}
+aside h2{font-size:29.3px}.meta{font-size:16.3px}.chip{font-size:15.3px}.txt .yr{font-size:16.3px}figcaption{font-size:16.8px}
+blockquote{font-size:18.8px}.src{font-size:15.3px}h3{font-size:19.3px}.lk .h{font-size:16.3px}.lk .s{font-size:17.8px}
+.close{font-size:16.3px}#state{font-size:15.3px}header.mini h1{font-size:25.3px}
+}
+</style>
+<script>
+{
+const FAM={'Important people':'people','Outliers':'people','People & Lifestyle':'people','Gender & Sexuality':'people','Fashion & Style':'people',
+'Biology & Medicine':'life','Environment & Land Cover':'life','Food & Agriculture':'life','Land Management & Gaia':'life','Disasters':'life',
+'Economics':'sys','Energy & Infrastructure':'sys','Machines':'sys','AI & Society':'sys','Work & Education':'sys',
+'Governance & Geopolitics':'power','Crime & Justice':'power','Military & Warfare':'power','Nations':'power','Cities':'power','Demographics':'power',
+'Culture & Religion':'cult','Language':'cult','Art & Music':'cult','GOOD':'good','EVIL':'evil','Threads':'thr'};
+const FNAME={people:'People',life:'Living world',sys:'Systems',power:'Power and place',cult:'Culture',good:'Good',evil:'Evil',thr:'Threads'};
+const TYPE={ref:'Cross-referenced in the timeline',echo:'Echoes in another strand'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const grid=$('#grid'),wrap=$('#wrap'),ov=$('#ov'),panel=$('#panel');
+let D,byId={},sel=null,threadOn='';
+const slug=id=>'c-'+id.replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'');
+const col=l=>`var(--${FAM[l]||'sys'})`;
+const SH={'Environment & Land Cover':'Environment','Energy & Infrastructure':'Energy & Infra','Governance & Geopolitics':'Governance','Land Management & Gaia':'Land Mgmt & Gaia'};
+const lab=l=>(SH[l]||l).toUpperCase().slice(0,18);
+
+$('#legend').innerHTML=Object.entries(FNAME).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('');
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{panel.innerHTML='<p class="meta">The timeline data could not load.</p>'});
+
+function init(){
+  D.cells.forEach(c=>byId[c.id]=c);
+  const L=D.lanes, maxLen=Math.max(...D.cells.map(c=>c.t.length));
+  grid.style.gridTemplateColumns=`118px repeat(${L.length},34px)`;
+  let h=`<div class="hd corner"></div>`+L.map(l=>`<div class="hd"><span>${esc(lab(l))}</span><b style="background:${col(l)}"></b></div>`).join('');
+  let era=-2;
+  D.decades.forEach(dc=>{
+    if(dc.era!==era){era=dc.era;const E=D.eras[era];h+=`<div class="era">${E?esc(E.name)+' · '+esc(E.span)+'<em>'+esc(E.desc)+'</em>':'The Wiring · 2000s–2010s<em>the real decades the future grew out of.</em>'}</div>`}
+    h+=`<button class="dec" data-dec="${esc(dc.d)}" title="${esc(dc.head)}">${esc(dc.d)}<small>${dc.y<2026?'real':''}</small></button>`;
+    L.forEach(l=>{const c=byId[dc.d+'|'+l];
+      h+=c?`<button class="c" data-id="${esc(c.id)}" style="--f:${col(l)};--o:${(.35+.65*Math.sqrt(c.t.length/maxLen)).toFixed(2)}" aria-label="${esc(dc.d+', '+l)}" title="${esc(dc.d+' · '+lab(l))}"></button>`:`<span class="c e"></span>`});
+  });
+  grid.innerHTML=h;
+  D.threads.forEach(t=>$('#thr').insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
+  grid.addEventListener('click',e=>{const b=e.target.closest('.c[data-id]');if(b){if(threadOn&&!byId[b.dataset.id].th.includes(threadOn))setThread('');go(b.dataset.id)}const dd=e.target.closest('.dec');if(dd)showDecade(dd.dataset.dec)});
+  panel.addEventListener('click',e=>{const ch=e.target.closest('[data-th]');if(ch){setThread(ch.dataset.th);return}const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,true);if(e.target.closest('.close'))panel.classList.toggle('min')});
+  $('#q').addEventListener('input',filter);
+  $('#qx').addEventListener('click',()=>{$('#q').value='';filter();$('#q').focus()});
+  $('#state').addEventListener('click',()=>{$('#q').value='';setThread('')});
+  $('#thr').addEventListener('change',e=>setThread(e.target.value));
+  addEventListener('hashchange',fromHash);
+  addEventListener('keydown',e=>{if(!sel||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!m)return;const t=step(sel,m[0],m[1]);if(t){e.preventDefault();go(t,true)}});
+  const hdr=$('header'),mini=()=>{if(!hdr.classList.contains('mini')&&document.activeElement!==$('#q')&&document.activeElement!==$('#thr')){hdr.classList.add('mini');$('#menu').setAttribute('aria-expanded','false');requestAnimationFrame(draw)}};
+  ['pointerdown','touchstart','wheel','mouseenter'].forEach(ev=>wrap.addEventListener(ev,mini,{passive:true}));
+  const mn=$('main');wrap.addEventListener('pointerdown',()=>{mn.classList.add('fg');mn.classList.remove('fp')},{passive:true});panel.addEventListener('pointerdown',()=>{mn.classList.add('fp');mn.classList.remove('fg')},{passive:true});$('#grip').addEventListener('click',()=>{const big=mn.classList.contains('fp');mn.classList.toggle('fp',!big);mn.classList.toggle('fg',big)});
+  $('#menu').addEventListener('click',()=>{hdr.classList.remove('mini');$('#menu').setAttribute('aria-expanded','true');requestAnimationFrame(draw)});
+  const ro=new ResizeObserver(draw);ro.observe(grid);
+  fromHash()||go('2180s|Disasters',true);
+}
+function fromHash(){const h=location.hash.slice(1);const c=D.cells.find(c=>slug(c.id)===h);if(c){go(c.id,true);return true}return false}
+function setThread(t){threadOn=t;$('#thr').value=t;filter();if(sel)render(byId[sel]);if(t){const f=D.cells.filter(c=>c.th.includes(t)).sort((x,y)=>parseInt(x.d)-parseInt(y.d))[0];if(f&&!byId[sel]?.th.includes(t))go(f.id,true)}}
+function filter(){
+  const q=$('#q').value.trim().toLowerCase();
+  $('#state').textContent=threadOn?'· '+threadOn+' ×':(q?'· “'+q+'” ×':'');
+  $('#qx').hidden=!q;
+  grid.classList.toggle('dim',!!(q||threadOn));
+  grid.querySelectorAll('.c[data-id]').forEach(b=>{const c=byId[b.dataset.id];
+    const ok=(!q||c.t.toLowerCase().includes(q)||c.l.toLowerCase().includes(q))&&(!threadOn||c.th.includes(threadOn));
+    b.classList.toggle('on',(q||threadOn)?ok:false)});
+  draw();
+}
+function go(id,scroll){
+  const c=byId[id];if(!c)return;sel=id;
+  grid.querySelectorAll('.sel,.hit').forEach(b=>b.classList.remove('sel','hit'));
+  const el=grid.querySelector(`[data-id="${CSS.escape(id)}"]`);el.classList.add('sel');
+  c.k.forEach(([t])=>grid.querySelector(`[data-id="${CSS.escape(t)}"]`)?.classList.add('hit'));
+  if(scroll)el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+  if(location.hash.slice(1)!==slug(id))history.replaceState(null,'','#'+slug(id));
+  render(c);draw();panel.scrollTop=0;panel.classList.remove('min');
+}
+function paras(t){return t.split(/\n+/).filter(Boolean).map(p=>{p=p.replace(/^•\s*/,'');const m=p.match(/^((?:\d{4}s?|Outlier)[^—]{0,14})—\s*/);return m?`<p><span class="yr">${esc(m[1].trim())}</span>${esc(p.slice(m[0].length))}</p>`:`<p>${esc(p)}</p>`}).join('')}
+const ARW={u:'M4 12l6-6 6 6',d:'M4 8l6 6 6-6',l:'M12 4l-6 6 6 6',r:'M8 4l6 6-6 6'};
+function step(id,dr,dl){const c=byId[id];let di=D.decades.findIndex(x=>x.d===c.d),li=D.lanes.indexOf(c.l);for(;;){di+=dr;li+=dl;if(di<0||li<0||di>=D.decades.length||li>=D.lanes.length)return null;const t=D.decades[di].d+'|'+D.lanes[li];if(byId[t])return t}}
+function navBtn(k,t,lbl,aria){const svg=`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ARW[k]}"/></svg>`;return t?`<button data-go="${esc(t)}" aria-label="${esc(aria)}" title="${esc(aria)}">${svg}<span>${esc(lbl)}</span></button>`:`<button disabled aria-label="${esc(aria)}">${svg}<span>—</span></button>`}
+function nav(c){const u=step(c.id,-1,0),d=step(c.id,1,0),l=step(c.id,0,-1),r=step(c.id,0,1);return `<div class="nav ui">${navBtn('u',u,u?byId[u].d:'','Earlier decade')}${navBtn('d',d,d?byId[d].d:'','Later decade')}${navBtn('l',l,l?lab(byId[l].l):'','Previous strand')}${navBtn('r',r,r?lab(byId[r].l):'','Next strand')}</div>`}
+function feat(f){
+  const ch=`Chapter ${f.ch}, ${esc(D.chapters[f.ch]||'')}`;
+  if(f.kind==='figure')return `<figure><img src="${esc(f.img)}" alt="${esc(f.cap)}" width="${f.w}" height="${f.h}" loading="lazy"><figcaption>${esc(f.cap)}</figcaption></figure><div class="src">From the book · ${ch}</div>`;
+  return `<blockquote>${esc(f.text)}</blockquote><div class="src">From the book · ${ch}</div>`;
+}
+function snip(t){const s=t.replace(/\s+/g,' ').replace(/^•\s*/,'');return s.length>110?s.slice(0,108).replace(/\s\S*$/,'')+'…':s}
+function render(c){
+  const dc=D.decades.find(x=>x.d===c.d),E=D.eras[dc.era];
+  const groups={};c.k.forEach(([t,ty])=>ty.forEach(x=>(groups[x]=groups[x]||[]).push(t)));
+  const order=Object.keys(groups).sort((a,b)=>(a==='ref'?-1:b==='ref'?1:a==='echo'?1:b==='echo'?-1:a.localeCompare(b)));
+  const sortT=ts=>[...new Set(ts)].sort((a,b)=>parseInt(a)-parseInt(b));
+  panel.innerHTML=`<button class="close">Hide</button>
+   <div class="meta"><b>${esc(c.d)}</b> · ${E?esc(E.name):'The Wiring'}</div>
+   <h2>${esc(lab(c.l))}</h2>
+   ${nav(c)}
+   ${c.th.map(t=>`<button class="chip${t===threadOn?' on':''}" data-th="${esc(t)}" title="Follow this thread">${esc(t)}</button>`).join('')}
+   <div class="txt">${paras(c.t)}</div>
+   ${feat(c.f)}
+   <h3>Connections (${new Set(c.k.map(x=>x[0])).size})</h3>
+   ${order.map(g=>`<div class="meta" style="margin-top:14px">${esc(TYPE[g]||'Thread: '+g)}</div>`+sortT(groups[g]).map(t=>{const o=byId[t];return `<button class="lk" data-go="${esc(t)}"><span class="h"><i style="background:${col(o.l)}"></i>${esc(o.d)} · ${esc(lab(o.l))}</span><span class="s">${esc(snip(o.t))}</span></button>`}).join('')).join('')}
+   <h3>The decade</h3><p class="meta" style="font:16px/1.45 'EB Garamond',serif">${esc(dc.head)}</p>`;
+}
+function showDecade(d){
+  const dc=D.decades.find(x=>x.d===d),cs=D.cells.filter(c=>c.d===d);
+  sel=null;grid.querySelectorAll('.sel,.hit').forEach(b=>b.classList.remove('sel','hit'));draw();
+  panel.innerHTML=`<button class="close">Hide</button><div class="meta"><b>${esc(d)}</b></div><h2>${esc(dc.head)}</h2>`+cs.map(o=>`<button class="lk" data-go="${esc(o.id)}"><span class="h"><i style="background:${col(o.l)}"></i>${esc(lab(o.l))}</span><span class="s">${esc(snip(o.t))}</span></button>`).join('');
+  panel.scrollTop=0;panel.classList.remove('min');
+}
+function center(id){const b=grid.querySelector(`[data-id="${CSS.escape(id)}"]`);if(!b)return null;return [b.offsetLeft+b.offsetWidth/2,b.offsetTop+b.offsetHeight/2]}
+function draw(){
+  ov.setAttribute('width',grid.scrollWidth);ov.setAttribute('height',grid.scrollHeight);
+  let p='';
+  if(sel){const a=center(sel),c=byId[sel];
+    c.k.forEach(([t,ty])=>{const b=center(t);if(!a||!b)return;const o=byId[t];
+      const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(80,Math.abs(a[0]-b[0])/4+20);
+      p+=`<path d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}" stroke="${col(o.l)}" ${ty.includes('echo')&&ty.length===1?'stroke-dasharray="4 4"':''}/>`})}
+  if(threadOn){const pts=D.cells.filter(c=>c.th.includes(threadOn)).sort((x,y)=>parseInt(x.d)-parseInt(y.d)).map(c=>center(c.id)).filter(Boolean);
+    if(pts.length>1)p+=`<path d="M${pts.map(q=>q.join(',')).join(' L')}" stroke="var(--sel)" stroke-width="5" opacity=".6" stroke-linejoin="round"/>`}
+  ov.innerHTML=p;
+}
+}
+</script>
+</body>
+</html>
